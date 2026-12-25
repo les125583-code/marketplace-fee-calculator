@@ -46,6 +46,7 @@ These points are not confirmed on an official page:
 - Etsy: that the 6.5% leaves out US sales tax (a search excerpt of its fee policy says so), whether the Offsite Ads fee also counts shipping and sales tax (we count shipping, not tax), and which amount the currency conversion fee is taken from.
 - Poshmark: that its fee leaves out the shipping the buyer pays. No page we read says it in words.
 - eBay: whether the $150 limit for athletic shoes counts per pair or per order (we take it per pair), and how shipping and tax are split between several units (we split them evenly).
+- eBay: that sales tax counts toward the $150 limit for athletic shoes and toward its other limits. We put together two sentences of its fee page. A sneaker promotion of May 2023 left tax out of its own $150 limit, and we have seen no real order that settles it.
 - Amazon: that it sets the buyer’s shipping charge on the Individual plan. Its UK and Canadian pages say so; we could not read a US page.
 - Facebook’s fee and eBay’s ad fee: read on the official pages on 22 December 2026, but without saving the wording. Both pages refuse automated reading.
 

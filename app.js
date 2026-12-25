@@ -54,7 +54,7 @@
 		}).join('') + '</svg>';
 	}
 
-	const tipText = (tip, price) => 'Fee step: at ' + money(tip.price) + (tip.onTax ? ' and with this sales tax' : '') + ' you keep ' + money(tip.gain) + ' more, '
+	const tipText = (tip, price) => 'Fee step: at ' + money(tip.price) + (tip.onTax ? ', if the sales tax counts toward the limit,' : '') + ' you keep ' + money(tip.gain) + ' more, '
 		+ (tip.direction === 'raise' ? 'for a price ' + money(tip.price - price) + ' higher.' : 'although the price is lower.');
 
 	// "Free shipping" does not exist on Poshmark: its price is not comparable with the others then, and the page says so.

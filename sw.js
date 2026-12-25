@@ -1,5 +1,5 @@
 /* Lets the page open again without a connection. Online, the newest files always come from the network first. */
-const CACHE = 'marketplace-fees-39bcf72bb8';
+const CACHE = 'marketplace-fees-7711119843';
 const FILES = ['./', 'style.css', 'engine.js', 'fields.js', 'app.js', 'data/fees.json', 'ko/', 'ko/app.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
