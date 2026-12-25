@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>네이버 스마트스토어 정산·마진 계산기 (수수료, 부가세 추정, 권장 판매가)</title>
+<meta name="description" content="스마트스토어에서 한 개 팔면 얼마가 남는지 계산합니다. 판매 수수료, Npay 수수료, 택배비, 광고비, 부가세 추정까지 한 줄씩 보여 주고 목표 마진율에 맞는 판매가를 알려 줍니다.">
+<link rel="canonical" href="https://les125583-code.github.io/marketplace-fee-calculator/ko/">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230a6b4e'/%3E%3Cpath d='M3 5h10M3 8h7M3 11h4' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top"><p class="brand">스마트스토어 마진 계산기</p><nav aria-label="페이지"><a href="#rates">수수료율</a> <a href="#how">계산 방법</a> <a href="../" lang="en" hreflang="en">US marketplaces</a></nav></header>
+<main class="wrap">
+<h1>스마트스토어에서 한 개 팔면 얼마가 남을까요?</h1>
+<p class="lead">수수료율은 2026년 12월 26일에 네이버 고객센터 도움말에서 확인했습니다. 모두 부가세가 포함된 요율입니다.</p>
+<noscript><p class="hint">직접 계산하려면 자바스크립트가 필요합니다. 아래 예시와 요율표는 그대로 볼 수 있습니다.</p></noscript>
+<form id="form" autocomplete="off" novalidate>
+<div class="fields">
+<div class="f"><label for="price">판매가(원)</label><input id="price" inputmode="numeric" value="19,800"></div>
+<div class="f"><label for="discount">할인·쿠폰(원)</label><input id="discount" inputmode="numeric"></div>
+<div class="f"><label for="cost">매입가(원)</label><input id="cost" inputmode="numeric" value="6,500"></div>
+<div class="f"><label for="cost-vat">매입 부가세</label><select id="cost-vat"><option value="extra">별도(10% 더 냄)</option><option value="included">매입가에 포함</option><option value="none">세금계산서 없음</option></select></div>
+<div class="f"><label for="ship-out">실제 택배비(원)</label><input id="ship-out" inputmode="numeric" value="3,000"></div>
+<div class="f"><label for="packing">포장비 등 기타(원)</label><input id="packing" inputmode="numeric"></div>
+<div class="f"><label for="sale-rate">판매 경로</label><select id="sale-rate"><option value="0.03">스마트스토어 3%</option><option value="0.01">스마트스토어, 판매자 마케팅 링크로 들어온 주문 1%</option><option value="0.04">브랜드스토어 4%</option><option value="0.02">브랜드스토어, 판매자 마케팅 링크로 들어온 주문 2%</option><option value="custom">다른 마켓(요율 직접 입력)</option></select></div>
+<div class="f" id="pay-box"><label for="pay-rate">Npay 매출 등급</label><select id="pay-rate" aria-describedby="pay-rate-h"><option value="0.01947">영세 1.947%</option><option value="0.02563">중소1 2.563%</option><option value="0.02728">중소2 2.728%</option><option value="0.03003">중소3 3.003%</option><option value="0.0363">일반 3.63%</option></select><p class="hint" id="pay-rate-h">요율이 가장 낮은 영세가 먼저 선택되어 있습니다. 내 등급으로 바꾸세요.</p></div>
+<div class="f" id="own-sale-box" hidden><label for="own-sale">판매 수수료율(%)</label><input id="own-sale" inputmode="decimal"></div>
+<div class="f" id="own-pay-box" hidden><label for="own-pay">결제 수수료율(%)</label><input id="own-pay" inputmode="decimal"></div>
+<div class="f"><label for="ship-in">고객이 낸 배송비(원)</label><input id="ship-in" inputmode="numeric"></div>
+<div class="f"><label for="ship-rate">배송비 수수료율(%)</label><input id="ship-rate" inputmode="decimal" aria-describedby="ship-rate-h"><p class="hint" id="ship-rate-h">비워 두면 결제(Npay) 요율로 가정합니다.</p></div>
+<div class="f"><label for="ad">광고비(배송비 뺀 결제액의 %)</label><input id="ad" inputmode="decimal"></div>
+<div class="f"><label for="tax">과세 유형</label><select id="tax"><option value="general">일반과세자</option><option value="simplified">간이과세자</option><option value="none">부가세 계산 안 함</option></select></div>
+<div class="f" id="vrate-box" hidden><label for="vrate">업종 부가가치율(%)</label><input id="vrate" inputmode="decimal" value="15"></div>
+<div class="f"><label for="target">목표 마진율(%)</label><input id="target" inputmode="decimal" value="20"></div>
+</div>
+</form>
+<a id="peek" class="peek" href="#results" hidden><span></span><b>결과 보기</b></a>
+<div id="results" class="one">
+<p id="answer" role="status">한 개 팔면 7,610원 남습니다. 마진율 38.4%</p>
+<p id="missing" class="hint"></p>
+<div class="card" id="card"><table class="lines"><tr><th>고객 결제액</th><td>19,800원</td></tr><tr><th>판매 수수료 <small>3%</small></th><td>−594원</td></tr><tr><th>Npay 수수료 <small>1.947%</small></th><td>−386원</td></tr><tr class="sum"><th>정산 예정액 <small>광고비를 빼기 전</small></th><td>18,820원</td></tr><tr><th>택배비</th><td>−3,000원</td></tr><tr><th>원가 <small>매입 부가세 10% 포함</small></th><td>−7,150원</td></tr><tr><th>부가세(추정)</th><td>−1,061원</td></tr><tr class="sum"><th>개당 순이익</th><td>7,610원</td></tr></table><p class="tip">마진율 20%를 맞추려면 판매가를 14,400원으로 잡으세요(100원 단위 올림).</p></div>
+</div>
+<section id="rates" class="prose">
+<h2>스마트스토어 수수료율</h2>
+<div class="fee rates"><table><tbody><tr><th>판매 수수료 · 스마트스토어</th><td>3%</td></tr><tr><th>판매 수수료 · 스마트스토어, 판매자 마케팅 링크로 들어온 주문</th><td>1%</td></tr><tr><th>판매 수수료 · 브랜드스토어</th><td>4%</td></tr><tr><th>판매 수수료 · 브랜드스토어, 판매자 마케팅 링크로 들어온 주문</th><td>2%</td></tr><tr><th>Npay 수수료 · 영세</th><td>1.947%</td></tr><tr><th>Npay 수수료 · 중소1</th><td>2.563%</td></tr><tr><th>Npay 수수료 · 중소2</th><td>2.728%</td></tr><tr><th>Npay 수수료 · 중소3</th><td>3.003%</td></tr><tr><th>Npay 수수료 · 일반</th><td>3.63%</td></tr></tbody></table></div>
+<p>판매 수수료와 판매자 마케팅 수수료는 둘 중 하나만 붙고, 네이버페이(Npay) 수수료는 따로 붙습니다. 매출 등급은 스마트스토어센터의 정산관리에서 확인할 수 있습니다. 출처: <a href="https://help.sell.smartstore.naver.com/faq/content.help?faqId=5004">Npay 수수료</a> · <a href="https://help.sell.smartstore.naver.com/faq/content.help?faqId=15759">판매 수수료</a> (2026년 12월 26일 확인)</p>
+<h3>5만 원짜리를 팔면 수수료는 얼마인가요?</h3>
+<p>일반 스마트스토어 주문이고 영세 등급이면 <b>2,474원</b>, 일반 등급이면 <b>3,315원</b>입니다. 판매자 마케팅 링크로 들어온 주문은 영세 등급 기준 <b>1,474원</b>으로 줄어듭니다.</p>
+</section>
+<section id="how" class="prose">
+<h2>계산 방법과 한계</h2>
+<ul>
+<li>개당 순이익 = 고객 결제액 − 수수료 − 광고비 − 택배비 − 원가 − 부가세(추정)</li>
+<li>부가세는 추정입니다. 일반과세자는 결제액에 든 부가세에서 매입세액과 수수료·광고비의 부가세를 뺀 금액이고, 간이과세자는 업종 부가가치율로 계산합니다(국세청 안내 소매업 부가가치율 15%, 부가가치세법 제63조 매입 공제 0.5%). 택배비와 포장비에 든 부가세는 빼지 않았으므로, 세금계산서를 받는다면 실제 부가세는 이보다 적을 수 있습니다. 납부 의무가 면제된 간이과세자는 ‘부가세 계산 안 함’을 고르세요.</li>
+<li>고객이 낸 배송비에 붙는 수수료율은 확인하지 못했습니다. 비워 두면 결제(Npay) 수수료율로 가정하고, 정산 내역의 요율을 적으면 그 요율로 계산합니다.</li>
+<li>금액은 원 단위로 반올림해 보여 주므로, 줄을 더한 값과 1~2원 다를 수 있습니다. 반품 비용, 고정비, 소득세는 넣지 않았습니다.</li>
+</ul>
+<p>정산 내역과 다른 숫자가 있으면 정산 내역이 맞습니다. <a href="https://github.com/les125583-code/marketplace-fee-calculator/issues">GitHub에 알려 주세요</a>.</p>
+</section>
+</main>
+<footer class="wrap"><p>만든 곳: Formula Checked. AI의 도움을 받아 만들었습니다. 네이버와 관계없는 페이지이며 세무 상담이 아닙니다.</p>
+<p>입력한 숫자는 브라우저 밖으로 나가지 않습니다. 쿠키와 방문 분석을 쓰지 않고, 연결이 없을 때도 열리도록 페이지 사본만 브라우저에 저장합니다. 페이지는 GitHub Pages에 있고, GitHub의 서버 기록은 따로 남습니다. <a href="https://github.com/les125583-code/marketplace-fee-calculator">소스 코드</a>(MIT)</p></footer>
+<script src="../engine.js"></script>
+<script src="../fields.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
